@@ -9,3 +9,9 @@ variable "ads_user" {
     type        = string
     sensitive   = false
 }
+
+variable "domain_name" {
+  description   = "The registered domain-name that will host the AWS Service"
+  type          = string
+  sensitive     = false
+}

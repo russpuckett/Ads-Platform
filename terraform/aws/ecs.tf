@@ -1,3 +1,8 @@
+resource "aws_cloudwatch_log_group" "ecs" {
+  name = "/ecs/ads-platform"
+  retention_in_days = 1
+}
+
 resource "aws_ecs_cluster" "main" {
   name = "ads-platform-cluster"
 }
@@ -15,7 +20,8 @@ resource "aws_ecs_task_definition" "app" {
   container_definitions = jsonencode([
     {
       name  = "ads-platform"
-      image = "539247448754.dkr.ecr.us-east-2.amazonaws.com/ads-platform:latest"
+      #image = "539247448754.dkr.ecr.us-east-2.amazonaws.com/ads-platform:latest"
+      image = "539247448754.dkr.ecr.us-east-2.amazonaws.com/ads-platform:a71779836307dc9cbabf678dcc211dd6c8be245d"
 
       essential = true
 
@@ -44,6 +50,15 @@ resource "aws_ecs_task_definition" "app" {
           value = "postgresql://ads_user:${var.db_password}@${aws_db_instance.postgres.address}:5432/ads_platform"
         }
       ]
+
+      logConfiguration = {
+        logDriver = "awslogs"
+        options = {
+              "awslogs-group"         = aws_cloudwatch_log_group.ecs.name
+              "awslogs-region"        = "us-east-2"
+              "awslogs-stream-prefix" = "ecs"
+        }
+      }
 
     }
   ])
